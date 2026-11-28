@@ -94,6 +94,11 @@ def _unpack(out):
     return model, " ".join(shown), {}
 
 
+def c_labels(grid) -> list[str]:
+    """Short axis labels for the C grid: 1e-4 instead of 0.0001, so neighbours don't overlap."""
+    return [f"{c:.0e}".replace("e-0", "e-") if c < 0.001 else f"{c:g}" for c in grid]
+
+
 MODELS = {
     "logistic": fit_logistic,
     "random_forest": fit_random_forest,
@@ -184,7 +189,7 @@ def main(models=None, cfg=None, processed_dir=None, results_dir=None, figures_di
         curve = pd.concat(curves)
         curve[["setting", "C", "val_log_loss", "val_accuracy", "val_brier", "best"]] \
             .to_csv(results_dir / "logistic_c_curve.csv", index=False)
-        hyperparam_curve(cfg["models"]["logistic"]["C_grid"],
+        hyperparam_curve(c_labels(cfg["models"]["logistic"]["C_grid"]),
                          {s: g["val_log_loss"].tolist() for s, g in curve.groupby("setting", sort=False)},
                          "C (inverse L2 strength)", figures_dir / "hyperparam_logistic.png")
     if coefs:

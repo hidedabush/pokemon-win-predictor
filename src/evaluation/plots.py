@@ -76,7 +76,8 @@ def hyperparam_curve(xs, val_losses, xlabel: str, path: str):
         ax.plot(pos, losses, "o-", markersize=3, linewidth=1, color=color, label=name)
         best = int(np.argmin(losses))
         ax.plot(pos[best], losses[best], "o", markersize=8, markerfacecolor="none", color=color)
-    ax.set_xticks(pos, ["none" if x is None or x != x else f"{x:g}" for x in xs])
+    ax.set_xticks(pos, [x if isinstance(x, str) else "none" if x is None or x != x else f"{x:g}"
+                        for x in xs])  # strings are used as the label as they are
     ax.set(xlabel=xlabel, ylabel="val log loss")
     ax.grid(True)
     if len(val_losses) > 1:
